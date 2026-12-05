@@ -77,7 +77,7 @@ data/segm_engine_output/
 └── ALL_GROBID_ANNOTATIONS_ON_DAD.csv
 ```
 
-The pipeline also needs the PDF files of the articles and the annotation files of DAD, which are open access and can be downloaded from the publishers.
+The pipeline also needs the PDF files of the articles, which are open access and can be downloaded from the publishers, and the annotation files of DAD, which can be downloaded from the [DAD repository](https://github.com/LivingSkyTechnologies/Dense_Article_Dataset_DAD):
 ```
 git clone --filter=blob:none --sparse https://github.com/LivingSkyTechnologies/Dense_Article_Dataset_DAD data/DAD
 cd data/DAD
