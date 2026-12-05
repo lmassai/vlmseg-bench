@@ -1,0 +1,9 @@
+numpy
+scipy
+matplotlib
+pymupdf
+pillow
+requests
+pyyaml
+lxml
+tqdm

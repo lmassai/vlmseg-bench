@@ -1,0 +1,319 @@
+# Label sets and mappings.
+#
+# Every system output and the DAD ground truth are mapped onto one of two label sets:
+#   - "harmonized": the reduced set shared by VLMs and dedicated tools (Table 2 of the paper);
+#   - "dad": the full DAD taxonomy (the 42 labels of TagList.txt).
+#
+# Special targets:
+#   ignore : the region is excluded from the evaluation. A ground-truth region mapped to
+#            "ignore" becomes an ignore area: predictions lying mostly inside it are neither
+#            true nor false positives (see eval.ignore_overlap in default.yaml).
+#   drop   : the prediction is discarded before evaluation (e.g., page furniture that DAD
+#            does not annotate, such as running headers and page numbers).
+# A list of targets (e.g., [title, section_heading]) marks a native label that cannot be
+# resolved to a single class: the prediction may match a ground-truth region of any of the
+# listed classes (see eval/matching.py).
+
+harmonized:
+  # name: one-line definition used in the prompt (Listing 1 of the paper)
+  title: the title of the article
+  author: the names of the authors
+  affiliation: the institutions and addresses of the authors
+  abstract: the abstract of the article
+  section_heading: the heading of a section or subsection
+  body_text: a block of the main text (one region per column)
+  list: a bulleted or numbered list
+  figure: a figure, chart, or photograph, without its caption
+  table: the body of a table, without its caption
+  caption: the caption of a figure or table
+  equation: a mathematical formula, inline or displayed, without its number
+  reference: the list of references (one region per column)
+  # DAD does not annotate running headers, footers, or page numbers on inner pages (checked on
+  # the annotations), so they are not part of the harmonized set and the tool predictions of
+  # these classes are dropped.
+
+# DAD class -> harmonized class
+dad_to_harmonized:
+  title: title
+  author_name: author
+  affiliation: affiliation
+  abstract: abstract
+  section_heading: section_heading
+  subheading: section_heading
+  core_text: body_text
+  list: list
+  figure: figure
+  table: table
+  caption: caption
+  math_formula: equation
+  reference: reference
+  # front and back matter without a harmonized counterpart -> ignore areas
+  contact_info: ignore
+  keywords: ignore
+  doi: ignore
+  date: ignore
+  copyright: ignore
+  funding_info: ignore
+  highlights: ignore
+  msc: ignore
+  article_history: ignore
+  index: ignore
+  code: ignore
+  nomenclature: ignore
+  abbreviation: ignore
+  note: ignore
+  author_bio: ignore
+  appendice: ignore
+  urls_to_supplementary: ignore
+  conflict_int: ignore
+  author_contribution: ignore
+  publisher_note: ignore
+  additional_file: ignore
+  availability_of_data: ignore
+  editor: ignore
+  corresponding_author: ignore
+  publisher: ignore
+  journal: ignore
+  acknowledgment: ignore
+  ethics: ignore
+  consent_publication: ignore
+
+# Full DAD taxonomy (42 labels of the released annotations; the DAD paper reports 43 classes),
+# used for the full-taxonomy VLM prompt. math_formula covers inline formulas too (checked on the data). Class names are
+# written as in the annotation files (TagList.txt writes MSC and URLs_to_supplementary, the
+# annotations use lowercase). Conventions checked on the annotations: core_text regions are
+# whole text blocks (about two per page), reference regions are whole bibliography columns,
+# index regions are equation numbers, and running headers, footers, and page numbers are
+# not annotated.
+# TODO(authors): check the definitions against the DAD annotation guidelines.
+dad:
+  title: the title of the article
+  author_name: the names of the authors
+  affiliation: the institutions and addresses of the authors
+  contact_info: e-mail addresses or other contact details of the authors
+  abstract: the abstract of the article
+  keywords: the list of keywords
+  doi: the DOI of the article
+  date: a publication, submission, or acceptance date
+  copyright: a copyright or license statement
+  funding_info: a statement about funding
+  highlights: the highlights of the article
+  msc: a Mathematics Subject Classification line
+  article_history: the history of the article (received, revised, accepted)
+  section_heading: the heading of a section
+  subheading: the heading of a subsection
+  figure: a figure, chart, or photograph, without its caption
+  table: the body of a table, without its caption
+  caption: the caption of a figure or table
+  math_formula: a mathematical formula, inline or displayed, without its number
+  index: the number of an equation
+  list: a bulleted or numbered list
+  core_text: a block of the main text (one region per column)
+  code: a block of source code or pseudocode
+  nomenclature: a nomenclature list
+  abbreviation: a list of abbreviations
+  reference: the list of references (one region per column)
+  note: a footnote or other note
+  author_bio: a biography of an author
+  appendice: the content of an appendix
+  urls_to_supplementary: links to supplementary material
+  conflict_int: a conflict of interest statement
+  author_contribution: a statement of author contributions
+  publisher_note: a note from the publisher
+  additional_file: a description of additional files
+  availability_of_data: a data availability statement
+  editor: the name of the editor
+  corresponding_author: the corresponding author statement
+  publisher: the name or logo of the publisher
+  journal: the name of the journal, volume, or issue
+  acknowledgment: the acknowledgments
+  ethics: an ethics statement
+  consent_publication: a consent for publication statement
+
+# Native labels of the dedicated tools -> harmonized classes.
+# TODO(authors): verify against the exact versions used (see `vlmseg inspect-tool`).
+tools:
+  mineru:
+    # middle.json block types (MinerU 1.x/2.x)
+    title: [title, section_heading]     # MinerU does not distinguish document and section titles
+    text: body_text
+    list: list
+    index: drop
+    image_body: figure
+    image: figure
+    image_caption: caption
+    image_footnote: drop
+    table_body: table
+    table: table
+    table_caption: caption
+    table_footnote: drop
+    interline_equation: equation
+    discarded: drop
+    ref_text: reference
+  ppstructure:
+    # PP-Structure v2 layout labels; PP-StructureV3 labels are added for compatibility
+    title: [title, section_heading]
+    doc_title: title
+    paragraph_title: section_heading
+    text: body_text
+    abstract: abstract
+    content: drop
+    list: list
+    figure: figure
+    image: figure
+    chart: figure
+    figure_caption: caption
+    figure_title: caption
+    table: table
+    table_caption: caption
+    table_title: caption
+    equation: equation
+    formula: equation
+    formula_number: drop
+    reference: reference
+    reference_content: reference
+    header: drop
+    footer: drop
+    header_image: drop
+    footer_image: drop
+    number: drop
+    footnote: drop
+    aside_text: drop
+    seal: drop
+    algorithm: drop
+  textract:
+    LAYOUT_TITLE: title
+    LAYOUT_SECTION_HEADER: section_heading
+    LAYOUT_TEXT: body_text
+    LAYOUT_LIST: list
+    LAYOUT_FIGURE: figure
+    LAYOUT_TABLE: table
+    LAYOUT_KEY_VALUE: drop
+    LAYOUT_HEADER: drop
+    LAYOUT_FOOTER: drop
+    LAYOUT_PAGE_NUMBER: drop
+  grobid:
+    # TEI elements with coordinates (requires teiCoordinates when running GROBID)
+    "titleStmt/title": title
+    persName: author
+    affiliation: affiliation
+    "abstract/p": abstract
+    "abstract/s": abstract
+    head: section_heading
+    "body/p": body_text
+    "body/s": body_text
+    figure: figure
+    "figure[@type=table]": table
+    figDesc: caption
+    formula: equation
+    biblStruct: reference
+    note: drop
+    ref: drop
+
+# The CSV export of the ground truth writes DAD's section_heading and subheading both as
+# section_title. With dataset.subheadings: restore (default) the two classes are recovered from the
+# DAD LabelMe files (identical boxes); with merge they are joined and the full taxonomy has 41 classes.
+
+# Labels of the ground-truth CSV export -> DAD class names (checked against the DAD LabelMe files:
+# identical boxes). Link rows are in-text citation links, not layout regions.
+gt_csv_labels:
+  Link: drop
+  section_title: section_heading
+  formula: math_formula
+  list of authors: author_name
+  Footnote: note
+  Acknowledgements: acknowledgment
+  core_text: core_text
+  caption: caption
+  index: index
+  figure: figure
+  table: table
+  reference: reference
+  list: list
+  journal: journal
+  copyright: copyright
+  contact_info: contact_info
+  affiliation: affiliation
+  doi: doi
+  abstract: abstract
+  date: date
+  title: title
+  publisher: publisher
+  keywords: keywords
+  article_history: article_history
+  funding_info: funding_info
+  conflict_int: conflict_int
+  appendice: appendice
+  urls_to_supplementary: urls_to_supplementary
+  author_bio: author_bio
+  availability_of_data: availability_of_data
+  author_contribution: author_contribution
+  editor: editor
+  code: code
+  publisher_note: publisher_note
+  abbreviation: abbreviation
+  corresponding_author: corresponding_author
+  highlights: highlights
+  nomenclature: nomenclature
+  additional_file: additional_file
+  ethics: ethics
+  msc: msc
+  consent_publication: consent_publication
+
+# Labels of the tools' CSV exports -> harmonized classes (all labels found in the files).
+tools_csv:
+  mineru:
+    title: [title, section_heading]     # MinerU does not distinguish document and section titles
+    text: body_text
+    interline_equation: equation
+    image: figure
+    image_caption: caption
+    table: table
+    table_caption: caption
+    table_footnote: drop
+  ppstructure:                          # PP-StructureV3 (PP-DocLayout) labels
+    doc_title: title
+    abstract: abstract
+    paragraph_title: section_heading
+    text: body_text
+    formula: equation                   # inline formulas included, as in DAD
+    image: figure
+    chart: figure
+    table: table
+    figure_title: caption               # captions of figures and tables
+    reference: reference                # whole reference block, as in DAD
+    reference_content: drop             # single entries inside the reference block
+    formula_number: drop
+    header: drop
+    footer: drop
+    number: drop
+    footnote: drop
+    aside_text: drop
+    algorithm: drop
+  textract:
+    LAYOUT_TITLE: title
+    LAYOUT_SECTION_HEADER: section_heading
+    LAYOUT_TEXT: body_text
+    LAYOUT_LIST: list
+    LAYOUT_FIGURE: figure
+    LAYOUT_TABLE: table
+    LAYOUT_HEADER: drop
+    LAYOUT_FOOTER: drop
+    LAYOUT_PAGE_NUMBER: drop
+    LAYOUT_KEY_VALUE: drop
+    PAGE: drop
+  grobid:                               # one row per line segment; grouped into blocks
+    Article_title: title
+    Author: author
+    Abstract: abstract
+    Section: section_heading
+    phrase: body_text
+    Figure: figure
+    Table: table
+    Caption_Figure: caption
+    Caption_Table: caption
+    Formula: equation
+    Reference: reference
+    Link: drop
+    Note: drop
+    Acknowledgements: drop
