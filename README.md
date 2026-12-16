@@ -1,4 +1,4 @@
-# Are we ready for fully automated annotation of complex layouts? A comparative analysis in the scholarly article domain
+# End-to-end document layout annotation with vision-language models: a benchmark on scholarly articles
 
 ## Citation
 
@@ -6,13 +6,13 @@ If you use vlmseg-bench or the resources in this repository, please cite the fol
 
 **APA Style:**
 
-Massai, L., & Marinai, S. (2027). Are we ready for fully automated annotation of complex layouts? A comparative analysis in the scholarly article domain. In *Proceedings of IRCDL 2027*. https://ircdl2027.isti.cnr.it/
+Massai, L., & Marinai, S. (2027). End-to-end document layout annotation with vision-language models: a benchmark on scholarly articles. In *Proceedings of IRCDL 2027*. https://ircdl2027.isti.cnr.it/
 
 **BibTeX:**
 
 ```bibtex
 @incollection{Massai2027ircdl,
-  title={Are we ready for fully automated annotation of complex layouts? A comparative analysis in the scholarly article domain},
+  title={End-to-end document layout annotation with vision-language models: a benchmark on scholarly articles},
   author={Massai, Lorenzo and Marinai, Simone},
   booktitle={Proceedings of IRCDL 2027},
   year={2027},
