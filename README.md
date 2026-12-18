@@ -1,4 +1,4 @@
-# Document layout annotation with vision-language models: Are we ready to replace segmentation engines?
+# vlmseg-bench
 
 ## Citation
 
